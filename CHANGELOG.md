@@ -1,3 +1,9 @@
+## [1.1.3](https://github.com/ALIEN-KB/morphe-nsfw-killer-patches/compare/v1.1.2...v1.1.3) (2026-12-24)
+
+### 🐛 Bug Fixes
+
+* **twitter:** filter media on reposts (com.x.models.u8.h) in Text-only and Following-only modes ([19aca75](https://github.com/ALIEN-KB/morphe-nsfw-killer-patches/commit/19aca75b3d73b15c9b977356d5681a0d49cff80a))
+
 ## [1.1.2](https://github.com/ALIEN-KB/morphe-nsfw-killer-patches/compare/v1.1.1...v1.1.2) (2026-12-24)
 
 ### 🐛 Bug Fixes
