@@ -1,18 +1,19 @@
-# 👋🧩 Morphe Patches template
+# Morphe NSFW Killer Patches
 
-Template repository for Morphe Patches.
+Morphe patches to block adult/NSFW content, lock sensitive media settings, and prevent unblurring on **X (Twitter)** and **Reddit**.
 
-## ❓ About
+## About
 
-Patches for apps I like.
-
-<!-- TODO: Update this about section with a brief introduction/summary about this repo and what it offers. -->
+- **Default ON**: Forces sensitive/NSFW filtering ON, hides/locks the sensitive media toggles in Settings, hides the "Show" unblur button, and forces Search safe mode ON.
+- **Optional modes (default OFF)** — toggle in Morphe Manager when patching:
+  - **Text-only mode**: Removes all images, GIFs, and videos so only text posts are shown.
+  - **Following-only media**: Shows images and videos only from accounts you follow (X) or subreddits you are subscribed to (Reddit).
 
 ### How to use these patches
 
-Click the button below, or manually add this repo url to Morphe Manager: https://github.com/xyz-user/xyz-patches
+Click the button below, or manually add this repo URL to Morphe Manager: `https://github.com/ALIEN-KB/morphe-nsfw-killer-patches`
 
-<a href="https://morphe.software/add-source?github=xyz-user/xyz-patches">
+<a href="https://morphe.software/add-source?github=ALIEN-KB/morphe-nsfw-killer-patches">
   <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="48">
 </a>
 

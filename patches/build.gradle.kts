@@ -13,14 +13,13 @@ plugins {
 group = "app.template"
 
 patches {
-    // TODO: Update this section with your project details.
     about {
-        name = "UserXYZ Patches"
-        description = "Patches for apps I like"
-        source = "git@github.com:UserXYZ/morphe-patches.git"
-        author = "Awesome dev"
-        contact = "na"
-        website = "na"
+        name = "Morphe NSFW Killer Patches"
+        description = "Blocks adult/NSFW content, disables sensitive media toggles, and locks blur overlays on X (Twitter) and Reddit."
+        source = "https://github.com/ALIEN-KB/morphe-nsfw-killer-patches"
+        author = "ALIEN-KB"
+        contact = "https://github.com/ALIEN-KB/morphe-nsfw-killer-patches/issues"
+        website = "https://github.com/ALIEN-KB/morphe-nsfw-killer-patches"
         license = "GPLv3"
     }
 }
