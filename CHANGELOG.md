@@ -1,3 +1,9 @@
+## [1.1.1](https://github.com/ALIEN-KB/morphe-nsfw-killer-patches/compare/v1.1.0...v1.1.1) (2026-12-24)
+
+### 🐛 Bug Fixes
+
+* **twitter:** avoid VerifyError in In-app mode settings by using single-register helper calls ([679c14e](https://github.com/ALIEN-KB/morphe-nsfw-killer-patches/commit/679c14e3074e4736db382f1211b5768238c748be))
+
 ## [1.1.0](https://github.com/ALIEN-KB/morphe-nsfw-killer-patches/compare/v1.0.0...v1.1.0) (2026-12-24)
 
 ### ✨ New Features
