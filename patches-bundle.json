@@ -1,7 +1,7 @@
 {
-  "created_at": "",
-  "description": "",
-  "download_url": "",
+  "created_at": "2026-12-24T06:59:25",
+  "description": "## 1.0.0 (2026-12-24)\n\n### ✨ New Features\n\n* add X (Twitter) and Reddit NSFW killer, text-only, and following-only patches ([f2ea87d](https://github.com/ALIEN-KB/morphe-nsfw-killer-patches/commit/f2ea87d0fa9f852799c6d0e5d46426d1ac8365b3))",
+  "download_url": "https://github.com/ALIEN-KB/morphe-nsfw-killer-patches/releases/download/v1.0.0/patches-1.0.0.mpp",
   "signature_download_url": "",
-  "version": ""
+  "version": "1.0.0"
 }
