@@ -1,3 +1,9 @@
+## [1.1.4](https://github.com/ALIEN-KB/morphe-nsfw-killer-patches/compare/v1.1.3...v1.1.4) (2026-12-24)
+
+### 🐛 Bug Fixes
+
+* **reddit:** replace Link media getters with single-register p0 helper calls ([09ac452](https://github.com/ALIEN-KB/morphe-nsfw-killer-patches/commit/09ac45238b34085795250070ae335eb1c8140b91))
+
 ## [1.1.3](https://github.com/ALIEN-KB/morphe-nsfw-killer-patches/compare/v1.1.2...v1.1.3) (2026-12-24)
 
 ### 🐛 Bug Fixes
