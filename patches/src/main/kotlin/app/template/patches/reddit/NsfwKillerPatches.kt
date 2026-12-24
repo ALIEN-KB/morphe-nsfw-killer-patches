@@ -206,6 +206,8 @@ val redditInAppModeSettingsPatch = patch(
     execute {
         // 1. Re-enable the Blur NSFW switch row so tapping it triggers our menu (blur stays locked ON)
         // redditLockNsfwSettingsPatch added 3 instructions at 0..2: p1=0, p2=1, p3=0
+        // Set p1=1 & p3=1 so z4 (z3 && z) is true inside this composable only; over18 stays FALSE everywhere else.
+        BlurNsfwSettingsSwitchFingerprint.method.replaceInstruction(0, "const/4 p1, 0x1")
         BlurNsfwSettingsSwitchFingerprint.method.replaceInstruction(2, "const/4 p3, 0x1")
 
         // 2. Intercept switch coroutine to open Morphe NSFW Killer Modes dialog instead of changing blur_nsfw
