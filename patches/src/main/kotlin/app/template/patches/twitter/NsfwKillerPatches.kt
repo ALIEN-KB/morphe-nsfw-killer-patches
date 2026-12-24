@@ -219,21 +219,7 @@ val xInAppModeSettingsPatch = patch(
                 addInstructions(
                     buildIdx,
                     """
-                        new-instance v1, Lcom/x/models/gd;
-                        const-string v2, "NSFW Killer Modes"
-                        invoke-direct { v1, v2 }, Lcom/x/models/gd;-><init>(Ljava/lang/String;)V
-                        new-instance v2, Lcom/x/settings/common/t;
-                        sget-object v3, Lcom/x/settings/v2;->INSTANCE:Lcom/x/settings/v2;
-                        invoke-direct { v2, v3 }, Lcom/x/settings/common/t;-><init>(Lcom/x/settings/f4;)V
-                        sget-object v5, Lcom/x/settings/search/o;->g:Ljava/util/List;
-                        const/4 v3, 0x0
-                        const/4 v4, 0x0
-                        const/4 v6, 0x0
-                        const/16 v7, 0x2c
-                        new-instance v8, Lcom/x/settings/common/d;
-                        move-object v0, v8
-                        invoke-direct/range { v0 .. v7 }, Lcom/x/settings/common/d;-><init>(Lcom/x/models/nd;Lcom/x/settings/common/x;Lcom/x/icons/b;Ljava/util/List;Ljava/util/List;Ljava/lang/String;I)V
-                        invoke-interface { v$listReg, v8 }, Ljava/util/List;->add(Ljava/lang/Object;)Z
+                        invoke-static { v$listReg }, Lapp/template/extension/NsfwKillerPrefs;->addXSettingsEntry(Ljava/util/List;)V
                     """.trimIndent()
                 )
             }
@@ -247,20 +233,11 @@ val xInAppModeSettingsPatch = patch(
             """.trimIndent()
         )
 
-        // 3. Enforce runtime Text-only / Following-only preferences on post media
+        // 3. Enforce runtime Text-only / Following-only preferences on post media (uses only v0 & p0)
         PostContentMediaListFingerprint.method.addInstructions(
             0,
             """
-                invoke-virtual { p0 }, Lcom/x/models/v0;->c()Lcom/x/models/rh;
-                move-result-object v0
-                const/4 v1, 0x0
-                if-eqz v0, :check_prefs
-                invoke-interface { v0 }, Lcom/x/models/rh;->p()Lcom/x/models/j3;
-                move-result-object v0
-                if-eqz v0, :check_prefs
-                iget-boolean v1, v0, Lcom/x/models/j3;->a:Z
-                :check_prefs
-                invoke-static { v1 }, Lapp/template/extension/NsfwKillerPrefs;->shouldHideMedia(Z)Z
+                invoke-static { p0 }, Lapp/template/extension/NsfwKillerPrefs;->shouldHideXPostMedia(Ljava/lang/Object;)Z
                 move-result v0
                 if-eqz v0, :allow_media
                 invoke-static {}, Lkotlin/collections/CollectionsKt;->emptyList()Ljava/util/List;

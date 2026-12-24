@@ -10,6 +10,7 @@ import android.os.Looper;
 import android.widget.Toast;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -58,6 +59,60 @@ public final class NsfwKillerPrefs {
 
     public static boolean shouldAllowMedia(boolean isFollowed) {
         return !shouldHideMedia(isFollowed);
+    }
+
+    /**
+     * Checks whether media on an X PostContent (com.x.models.v0) should be hidden
+     * based on runtime Text-only / Following-only preferences.
+     */
+    public static boolean shouldHideXPostMedia(Object postContent) {
+        if (isTextOnlyEnabled()) return true;
+        if (!isFollowingOnlyEnabled() || postContent == null) return false;
+        try {
+            Object author = postContent.getClass().getMethod("c").invoke(postContent);
+            if (author == null) return true;
+            Object friendship = author.getClass().getMethod("p").invoke(author);
+            if (friendship == null) return true;
+            boolean isFollowed = friendship.getClass().getField("a").getBoolean(friendship);
+            return !isFollowed;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    /**
+     * Adds the "NSFW Killer Modes" item into X's ContentYouSeeSettingsList
+     * using reflection so no extra Dalvik registers are needed in the hooked method.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static void addXSettingsEntry(List list) {
+        if (list == null) return;
+        try {
+            ClassLoader cl = NsfwKillerPrefs.class.getClassLoader();
+            Class<?> literalCls = Class.forName("com.x.models.gd", false, cl);
+            Object title = literalCls.getConstructor(String.class).newInstance("NSFW Killer Modes");
+
+            Class<?> routeCls = Class.forName("com.x.settings.v2", false, cl);
+            Object route = routeCls.getField("INSTANCE").get(null);
+
+            Class<?> destIface = Class.forName("com.x.settings.f4", false, cl);
+            Class<?> navActionCls = Class.forName("com.x.settings.common.t", false, cl);
+            Object action = navActionCls.getConstructor(destIface).newInstance(route);
+
+            Class<?> searchCls = Class.forName("com.x.settings.search.o", false, cl);
+            List keywords = (List) searchCls.getField("g").get(null);
+
+            Class<?> textIface = Class.forName("com.x.models.nd", false, cl);
+            Class<?> actionIface = Class.forName("com.x.settings.common.x", false, cl);
+            Class<?> iconCls = Class.forName("com.x.icons.b", false, cl);
+            Class<?> itemCls = Class.forName("com.x.settings.common.d", false, cl);
+
+            Object item = itemCls.getConstructor(
+                    textIface, actionIface, iconCls, List.class, List.class, String.class, int.class)
+                .newInstance(title, action, null, null, keywords, null, 44);
+            list.add(item);
+        } catch (Throwable ignored) {
+        }
     }
 
     private static Activity findResumedActivity() {
