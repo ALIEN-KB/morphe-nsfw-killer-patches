@@ -24,6 +24,8 @@ public final class NsfwKillerPrefs {
     private static final String KEY_FOLLOWING_ONLY = "following_only_media";
 
     private static volatile SharedPreferences cachedPrefs;
+    private static volatile Object cachedEmptyImmutableList;
+    private static volatile Field xPostMediaField;
 
     private NsfwKillerPrefs() {}
 
@@ -61,6 +63,72 @@ public final class NsfwKillerPrefs {
         return !shouldHideMedia(isFollowed);
     }
 
+    private static Object getEmptyImmutableList(ClassLoader cl) {
+        if (cachedEmptyImmutableList != null) return cachedEmptyImmutableList;
+        try {
+            Class<?> immCls = Class.forName("kotlinx.collections.immutable.a", false, cl);
+            Method toImm = immCls.getMethod("N", Iterable.class);
+            cachedEmptyImmutableList = toImm.invoke(null, java.util.Collections.emptyList());
+            return cachedEmptyImmutableList;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private static Object readXPostMediaField(Object postContent) {
+        if (postContent == null) return null;
+        try {
+            Field f = xPostMediaField;
+            if (f == null) {
+                f = postContent.getClass().getDeclaredField("d");
+                f.setAccessible(true);
+                xPostMediaField = f;
+            }
+            return f.get(postContent);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private static boolean isXPostAuthorFollowed(Object postContent) {
+        if (postContent == null) return false;
+        try {
+            Object author = postContent.getClass().getMethod("c").invoke(postContent);
+            if (author == null) return false;
+            Object friendship = author.getClass().getMethod("p").invoke(author);
+            if (friendship == null) return false;
+            return friendship.getClass().getField("a").getBoolean(friendship);
+        } catch (Throwable ignored) {
+            return true;
+        }
+    }
+
+    /**
+     * Returns filtered media list for an X PostContent (com.x.models.v0) using runtime prefs.
+     * Safe to invoke from a 1-register getter (p0 only).
+     */
+    public static Object getXPostMedia(Object postContent) {
+        if (postContent == null) return null;
+        if (shouldHideXPostMedia(postContent)) {
+            Object empty = getEmptyImmutableList(postContent.getClass().getClassLoader());
+            if (empty != null) return empty;
+        }
+        return readXPostMediaField(postContent);
+    }
+
+    /**
+     * Returns media list only if the X post author is followed.
+     * Safe to invoke from a 1-register getter (p0 only).
+     */
+    public static Object getXPostMediaFollowingOnly(Object postContent) {
+        if (postContent == null) return null;
+        if (!isXPostAuthorFollowed(postContent)) {
+            Object empty = getEmptyImmutableList(postContent.getClass().getClassLoader());
+            if (empty != null) return empty;
+        }
+        return readXPostMediaField(postContent);
+    }
+
     /**
      * Checks whether media on an X PostContent (com.x.models.v0) should be hidden
      * based on runtime Text-only / Following-only preferences.
@@ -68,16 +136,7 @@ public final class NsfwKillerPrefs {
     public static boolean shouldHideXPostMedia(Object postContent) {
         if (isTextOnlyEnabled()) return true;
         if (!isFollowingOnlyEnabled() || postContent == null) return false;
-        try {
-            Object author = postContent.getClass().getMethod("c").invoke(postContent);
-            if (author == null) return true;
-            Object friendship = author.getClass().getMethod("p").invoke(author);
-            if (friendship == null) return true;
-            boolean isFollowed = friendship.getClass().getField("a").getBoolean(friendship);
-            return !isFollowed;
-        } catch (Throwable ignored) {
-            return false;
-        }
+        return !isXPostAuthorFollowed(postContent);
     }
 
     /**

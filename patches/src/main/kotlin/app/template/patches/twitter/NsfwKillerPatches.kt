@@ -130,10 +130,10 @@ val xTextOnlyModePatch = patch(
             0,
             """
                 invoke-static {}, Lkotlin/collections/CollectionsKt;->emptyList()Ljava/util/List;
-                move-result-object v0
-                invoke-static { v0 }, Lkotlinx/collections/immutable/a;->N(Ljava/lang/Iterable;)Lkotlinx/collections/immutable/d;
-                move-result-object v0
-                return-object v0
+                move-result-object p0
+                invoke-static { p0 }, Lkotlinx/collections/immutable/a;->N(Ljava/lang/Iterable;)Lkotlinx/collections/immutable/d;
+                move-result-object p0
+                return-object p0
             """.trimIndent()
         )
     }
@@ -147,26 +147,16 @@ val xFollowingOnlyMediaPatch = patch(
 ) {
     compatibleWith(COMPATIBILITY_TWITTER)
 
+    extendWith("extensions/extension.mpe")
+
     execute {
         PostContentMediaListFingerprint.method.addInstructions(
             0,
             """
-                invoke-virtual { p0 }, Lcom/x/models/v0;->c()Lcom/x/models/rh;
-                move-result-object v0
-                if-eqz v0, :hide_media
-                invoke-interface { v0 }, Lcom/x/models/rh;->p()Lcom/x/models/j3;
-                move-result-object v0
-                if-eqz v0, :hide_media
-                iget-boolean v0, v0, Lcom/x/models/j3;->a:Z
-                if-nez v0, :allow_media
-                :hide_media
-                invoke-static {}, Lkotlin/collections/CollectionsKt;->emptyList()Ljava/util/List;
-                move-result-object v0
-                invoke-static { v0 }, Lkotlinx/collections/immutable/a;->N(Ljava/lang/Iterable;)Lkotlinx/collections/immutable/d;
-                move-result-object v0
-                return-object v0
-                :allow_media
-                nop
+                invoke-static { p0 }, Lapp/template/extension/NsfwKillerPrefs;->getXPostMediaFollowingOnly(Ljava/lang/Object;)Ljava/lang/Object;
+                move-result-object p0
+                check-cast p0, Lkotlinx/collections/immutable/d;
+                return-object p0
             """.trimIndent()
         )
     }
@@ -233,20 +223,14 @@ val xInAppModeSettingsPatch = patch(
             """.trimIndent()
         )
 
-        // 3. Enforce runtime Text-only / Following-only preferences on post media (uses only v0 & p0)
+        // 3. Enforce runtime Text-only / Following-only preferences on post media (1 register: p0 only)
         PostContentMediaListFingerprint.method.addInstructions(
             0,
             """
-                invoke-static { p0 }, Lapp/template/extension/NsfwKillerPrefs;->shouldHideXPostMedia(Ljava/lang/Object;)Z
-                move-result v0
-                if-eqz v0, :allow_media
-                invoke-static {}, Lkotlin/collections/CollectionsKt;->emptyList()Ljava/util/List;
-                move-result-object v0
-                invoke-static { v0 }, Lkotlinx/collections/immutable/a;->N(Ljava/lang/Iterable;)Lkotlinx/collections/immutable/d;
-                move-result-object v0
-                return-object v0
-                :allow_media
-                nop
+                invoke-static { p0 }, Lapp/template/extension/NsfwKillerPrefs;->getXPostMedia(Ljava/lang/Object;)Ljava/lang/Object;
+                move-result-object p0
+                check-cast p0, Lkotlinx/collections/immutable/d;
+                return-object p0
             """.trimIndent()
         )
     }
