@@ -120,29 +120,28 @@ val xForceSensitiveMediaInterstitialPatch = patch(
 @Suppress("unused")
 val xTextOnlyModePatch = patch(
     name = "Text-only mode",
-    description = "Optional mode: removes all images, GIFs, and videos from X posts so only text posts are shown.",
+    description = "Optional mode: removes all images, GIFs, and videos from X posts and reposts so only text posts are shown.",
     default = false
 ) {
     compatibleWith(COMPATIBILITY_TWITTER)
 
     execute {
-        PostContentMediaListFingerprint.method.addInstructions(
-            0,
-            """
-                invoke-static {}, Lkotlin/collections/CollectionsKt;->emptyList()Ljava/util/List;
-                move-result-object p0
-                invoke-static { p0 }, Lkotlinx/collections/immutable/a;->N(Ljava/lang/Iterable;)Lkotlinx/collections/immutable/d;
-                move-result-object p0
-                return-object p0
-            """.trimIndent()
-        )
+        val smali = """
+            invoke-static {}, Lkotlin/collections/CollectionsKt;->emptyList()Ljava/util/List;
+            move-result-object p0
+            invoke-static { p0 }, Lkotlinx/collections/immutable/a;->N(Ljava/lang/Iterable;)Lkotlinx/collections/immutable/d;
+            move-result-object p0
+            return-object p0
+        """.trimIndent()
+        PostContentMediaListFingerprint.method.addInstructions(0, smali)
+        RepostMediaListFingerprint.method.addInstructions(0, smali)
     }
 }
 
 @Suppress("unused")
 val xFollowingOnlyMediaPatch = patch(
     name = "Following-only media",
-    description = "Optional mode: shows images and videos only from accounts you follow. Posts from other accounts render as text-only.",
+    description = "Optional mode: shows images and videos only from accounts you follow. Posts and reposts from other accounts render as text-only.",
     default = false
 ) {
     compatibleWith(COMPATIBILITY_TWITTER)
@@ -154,6 +153,15 @@ val xFollowingOnlyMediaPatch = patch(
             0,
             """
                 invoke-static { p0 }, Lapp/template/extension/NsfwKillerPrefs;->getXPostMediaFollowingOnly(Ljava/lang/Object;)Ljava/lang/Object;
+                move-result-object p0
+                check-cast p0, Lkotlinx/collections/immutable/d;
+                return-object p0
+            """.trimIndent()
+        )
+        RepostMediaListFingerprint.method.addInstructions(
+            0,
+            """
+                invoke-static { p0 }, Lapp/template/extension/NsfwKillerPrefs;->getXRepostMediaFollowingOnly(Ljava/lang/Object;)Ljava/lang/Object;
                 move-result-object p0
                 check-cast p0, Lkotlinx/collections/immutable/d;
                 return-object p0
@@ -223,11 +231,20 @@ val xInAppModeSettingsPatch = patch(
             """.trimIndent()
         )
 
-        // 3. Enforce runtime Text-only / Following-only preferences on post media (1 register: p0 only)
+        // 3. Enforce runtime Text-only / Following-only preferences on post & repost media (1 register: p0 only)
         PostContentMediaListFingerprint.method.addInstructions(
             0,
             """
                 invoke-static { p0 }, Lapp/template/extension/NsfwKillerPrefs;->getXPostMedia(Ljava/lang/Object;)Ljava/lang/Object;
+                move-result-object p0
+                check-cast p0, Lkotlinx/collections/immutable/d;
+                return-object p0
+            """.trimIndent()
+        )
+        RepostMediaListFingerprint.method.addInstructions(
+            0,
+            """
+                invoke-static { p0 }, Lapp/template/extension/NsfwKillerPrefs;->getXRepostMedia(Ljava/lang/Object;)Ljava/lang/Object;
                 move-result-object p0
                 check-cast p0, Lkotlinx/collections/immutable/d;
                 return-object p0

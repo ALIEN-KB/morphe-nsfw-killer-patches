@@ -113,6 +113,18 @@ object PostContentMediaListFingerprint : Fingerprint(
 )
 
 /**
+ * com.x.models.u8.mo77095h() -> kotlinx.collections.immutable.d (media list on repost/retweet)
+ * Delegates directly to this.a.d in bytecode, bypassing v0.h().
+ */
+object RepostMediaListFingerprint : Fingerprint(
+    definingClass = "Lcom/x/models/u8;",
+    name = "h",
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "Lkotlinx/collections/immutable/d;",
+    parameters = emptyList()
+)
+
+/**
  * com.x.sensitivemedia.impl.q.mo62955b(Composer, int) -> Object
  * SensitiveMediaInterstitialPresenter compose entry point.
  */

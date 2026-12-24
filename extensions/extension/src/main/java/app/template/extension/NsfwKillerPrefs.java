@@ -26,6 +26,7 @@ public final class NsfwKillerPrefs {
     private static volatile SharedPreferences cachedPrefs;
     private static volatile Object cachedEmptyImmutableList;
     private static volatile Field xPostMediaField;
+    private static volatile Field xRepostPostField;
 
     private NsfwKillerPrefs() {}
 
@@ -127,6 +128,37 @@ public final class NsfwKillerPrefs {
             if (empty != null) return empty;
         }
         return readXPostMediaField(postContent);
+    }
+
+    private static Object readXRepostContent(Object repost) {
+        if (repost == null) return null;
+        try {
+            Field f = xRepostPostField;
+            if (f == null) {
+                f = repost.getClass().getDeclaredField("a");
+                f.setAccessible(true);
+                xRepostPostField = f;
+            }
+            return f.get(repost);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    /**
+     * Returns filtered media list for an X Repost (com.x.models.u8) using runtime prefs.
+     * Safe to invoke from a 1-register getter (p0 only).
+     */
+    public static Object getXRepostMedia(Object repost) {
+        return getXPostMedia(readXRepostContent(repost));
+    }
+
+    /**
+     * Returns media list for an X Repost (com.x.models.u8) only if the original author is followed.
+     * Safe to invoke from a 1-register getter (p0 only).
+     */
+    public static Object getXRepostMediaFollowingOnly(Object repost) {
+        return getXPostMediaFollowingOnly(readXRepostContent(repost));
     }
 
     /**
