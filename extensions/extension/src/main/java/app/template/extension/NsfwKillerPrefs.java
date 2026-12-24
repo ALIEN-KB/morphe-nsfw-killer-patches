@@ -27,6 +27,11 @@ public final class NsfwKillerPrefs {
     private static volatile Object cachedEmptyImmutableList;
     private static volatile Field xPostMediaField;
     private static volatile Field xRepostPostField;
+    private static volatile Field rLinkSubscribedField;
+    private static volatile Field rLinkMediaField;
+    private static volatile Field rLinkPreviewField;
+    private static volatile Field rLinkMediaMetaField;
+    private static volatile Field rLinkIsVideoField;
 
     private NsfwKillerPrefs() {}
 
@@ -169,6 +174,108 @@ public final class NsfwKillerPrefs {
         if (isTextOnlyEnabled()) return true;
         if (!isFollowingOnlyEnabled() || postContent == null) return false;
         return !isXPostAuthorFollowed(postContent);
+    }
+
+    private static Field getField(Class<?> cls, String name) {
+        try {
+            Field f = cls.getDeclaredField(name);
+            f.setAccessible(true);
+            return f;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private static boolean isRedditLinkSubscribed(Object link) {
+        if (link == null) return false;
+        try {
+            Field f = rLinkSubscribedField;
+            if (f == null) {
+                f = getField(link.getClass(), "subscribed");
+                rLinkSubscribedField = f;
+            }
+            return f != null && f.getBoolean(link);
+        } catch (Throwable ignored) {
+            return true;
+        }
+    }
+
+    private static Object readLinkField(Object link, String name, int kind) {
+        if (link == null) return null;
+        try {
+            Field f = (kind == 0) ? rLinkMediaField : (kind == 1) ? rLinkPreviewField : rLinkMediaMetaField;
+            if (f == null) {
+                f = getField(link.getClass(), name);
+                if (kind == 0) rLinkMediaField = f;
+                else if (kind == 1) rLinkPreviewField = f;
+                else rLinkMediaMetaField = f;
+            }
+            return f != null ? f.get(link) : null;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    public static Object getRedditLinkMedia(Object link) {
+        if (link == null || shouldHideMedia(isRedditLinkSubscribed(link))) return null;
+        return readLinkField(link, "media", 0);
+    }
+
+    public static Object getRedditLinkPreview(Object link) {
+        if (link == null || shouldHideMedia(isRedditLinkSubscribed(link))) return null;
+        return readLinkField(link, "preview", 1);
+    }
+
+    public static Object getRedditLinkMediaMetadata(Object link) {
+        if (link == null || shouldHideMedia(isRedditLinkSubscribed(link))) {
+            return java.util.Collections.emptyMap();
+        }
+        return readLinkField(link, "mediaMetadata", 2);
+    }
+
+    public static boolean isRedditLinkVideo(Object link) {
+        if (link == null || shouldHideMedia(isRedditLinkSubscribed(link))) return false;
+        try {
+            Field f = rLinkIsVideoField;
+            if (f == null) {
+                f = getField(link.getClass(), "isVideo");
+                rLinkIsVideoField = f;
+            }
+            return f != null && f.getBoolean(link);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    public static Object getRedditLinkMediaFollowingOnly(Object link) {
+        if (link == null || !isRedditLinkSubscribed(link)) return null;
+        return readLinkField(link, "media", 0);
+    }
+
+    public static Object getRedditLinkPreviewFollowingOnly(Object link) {
+        if (link == null || !isRedditLinkSubscribed(link)) return null;
+        return readLinkField(link, "preview", 1);
+    }
+
+    public static Object getRedditLinkMediaMetadataFollowingOnly(Object link) {
+        if (link == null || !isRedditLinkSubscribed(link)) {
+            return java.util.Collections.emptyMap();
+        }
+        return readLinkField(link, "mediaMetadata", 2);
+    }
+
+    public static boolean isRedditLinkVideoFollowingOnly(Object link) {
+        if (link == null || !isRedditLinkSubscribed(link)) return false;
+        try {
+            Field f = rLinkIsVideoField;
+            if (f == null) {
+                f = getField(link.getClass(), "isVideo");
+                rLinkIsVideoField = f;
+            }
+            return f != null && f.getBoolean(link);
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     /**

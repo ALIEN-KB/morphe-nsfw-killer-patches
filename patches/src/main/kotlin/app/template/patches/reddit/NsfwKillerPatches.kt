@@ -107,16 +107,16 @@ val redditTextOnlyModePatch = patch(
         LinkGetMediaFingerprint.method.addInstructions(
             0,
             """
-                const/4 v0, 0x0
-                return-object v0
+                const/4 p0, 0x0
+                return-object p0
             """.trimIndent()
         )
 
         LinkGetPreviewFingerprint.method.addInstructions(
             0,
             """
-                const/4 v0, 0x0
-                return-object v0
+                const/4 p0, 0x0
+                return-object p0
             """.trimIndent()
         )
 
@@ -124,16 +124,16 @@ val redditTextOnlyModePatch = patch(
             0,
             """
                 invoke-static {}, Lkotlin/collections/MapsKt;->emptyMap()Ljava/util/Map;
-                move-result-object v0
-                return-object v0
+                move-result-object p0
+                return-object p0
             """.trimIndent()
         )
 
         LinkIsVideoFingerprint.method.addInstructions(
             0,
             """
-                const/4 v0, 0x0
-                return v0
+                const/4 p0, 0x0
+                return p0
             """.trimIndent()
         )
     }
@@ -147,53 +147,45 @@ val redditFollowingOnlyMediaPatch = patch(
 ) {
     compatibleWith(COMPATIBILITY_REDDIT)
 
+    extendWith("extensions/extension.mpe")
+
     execute {
         LinkGetMediaFingerprint.method.addInstructions(
             0,
             """
-                iget-boolean v0, p0, Lcom/reddit/domain/model/Link;->subscribed:Z
-                if-nez v0, :allow
-                const/4 v0, 0x0
-                return-object v0
-                :allow
-                nop
+                invoke-static { p0 }, Lapp/template/extension/NsfwKillerPrefs;->getRedditLinkMediaFollowingOnly(Ljava/lang/Object;)Ljava/lang/Object;
+                move-result-object p0
+                check-cast p0, Lcom/reddit/domain/model/LinkMedia;
+                return-object p0
             """.trimIndent()
         )
 
         LinkGetPreviewFingerprint.method.addInstructions(
             0,
             """
-                iget-boolean v0, p0, Lcom/reddit/domain/model/Link;->subscribed:Z
-                if-nez v0, :allow
-                const/4 v0, 0x0
-                return-object v0
-                :allow
-                nop
+                invoke-static { p0 }, Lapp/template/extension/NsfwKillerPrefs;->getRedditLinkPreviewFollowingOnly(Ljava/lang/Object;)Ljava/lang/Object;
+                move-result-object p0
+                check-cast p0, Lcom/reddit/domain/model/Preview;
+                return-object p0
             """.trimIndent()
         )
 
         LinkGetMediaMetadataFingerprint.method.addInstructions(
             0,
             """
-                iget-boolean v0, p0, Lcom/reddit/domain/model/Link;->subscribed:Z
-                if-nez v0, :allow
-                invoke-static {}, Lkotlin/collections/MapsKt;->emptyMap()Ljava/util/Map;
-                move-result-object v0
-                return-object v0
-                :allow
-                nop
+                invoke-static { p0 }, Lapp/template/extension/NsfwKillerPrefs;->getRedditLinkMediaMetadataFollowingOnly(Ljava/lang/Object;)Ljava/lang/Object;
+                move-result-object p0
+                check-cast p0, Ljava/util/Map;
+                return-object p0
             """.trimIndent()
         )
 
         LinkIsVideoFingerprint.method.addInstructions(
             0,
             """
-                iget-boolean v0, p0, Lcom/reddit/domain/model/Link;->subscribed:Z
-                if-nez v0, :allow
-                const/4 v0, 0x0
-                return v0
-                :allow
-                nop
+                invoke-static { p0 }, Lapp/template/extension/NsfwKillerPrefs;->isRedditLinkVideoFollowingOnly(Ljava/lang/Object;)Z
+                move-result p0
+                return p0
             """.trimIndent()
         )
     }
@@ -226,61 +218,43 @@ val redditInAppModeSettingsPatch = patch(
             """.trimIndent()
         )
 
-        // 3. Enforce runtime Text-only / Following-only preferences on Link media
+        // 3. Enforce runtime Text-only / Following-only preferences on Link media (1 register: p0 only)
         LinkGetMediaFingerprint.method.addInstructions(
             0,
             """
-                iget-boolean v0, p0, Lcom/reddit/domain/model/Link;->subscribed:Z
-                invoke-static { v0 }, Lapp/template/extension/NsfwKillerPrefs;->shouldHideMedia(Z)Z
-                move-result v0
-                if-eqz v0, :allow
-                const/4 v0, 0x0
-                return-object v0
-                :allow
-                nop
+                invoke-static { p0 }, Lapp/template/extension/NsfwKillerPrefs;->getRedditLinkMedia(Ljava/lang/Object;)Ljava/lang/Object;
+                move-result-object p0
+                check-cast p0, Lcom/reddit/domain/model/LinkMedia;
+                return-object p0
             """.trimIndent()
         )
 
         LinkGetPreviewFingerprint.method.addInstructions(
             0,
             """
-                iget-boolean v0, p0, Lcom/reddit/domain/model/Link;->subscribed:Z
-                invoke-static { v0 }, Lapp/template/extension/NsfwKillerPrefs;->shouldHideMedia(Z)Z
-                move-result v0
-                if-eqz v0, :allow
-                const/4 v0, 0x0
-                return-object v0
-                :allow
-                nop
+                invoke-static { p0 }, Lapp/template/extension/NsfwKillerPrefs;->getRedditLinkPreview(Ljava/lang/Object;)Ljava/lang/Object;
+                move-result-object p0
+                check-cast p0, Lcom/reddit/domain/model/Preview;
+                return-object p0
             """.trimIndent()
         )
 
         LinkGetMediaMetadataFingerprint.method.addInstructions(
             0,
             """
-                iget-boolean v0, p0, Lcom/reddit/domain/model/Link;->subscribed:Z
-                invoke-static { v0 }, Lapp/template/extension/NsfwKillerPrefs;->shouldHideMedia(Z)Z
-                move-result v0
-                if-eqz v0, :allow
-                invoke-static {}, Lkotlin/collections/MapsKt;->emptyMap()Ljava/util/Map;
-                move-result-object v0
-                return-object v0
-                :allow
-                nop
+                invoke-static { p0 }, Lapp/template/extension/NsfwKillerPrefs;->getRedditLinkMediaMetadata(Ljava/lang/Object;)Ljava/lang/Object;
+                move-result-object p0
+                check-cast p0, Ljava/util/Map;
+                return-object p0
             """.trimIndent()
         )
 
         LinkIsVideoFingerprint.method.addInstructions(
             0,
             """
-                iget-boolean v0, p0, Lcom/reddit/domain/model/Link;->subscribed:Z
-                invoke-static { v0 }, Lapp/template/extension/NsfwKillerPrefs;->shouldHideMedia(Z)Z
-                move-result v0
-                if-eqz v0, :allow
-                const/4 v0, 0x0
-                return v0
-                :allow
-                nop
+                invoke-static { p0 }, Lapp/template/extension/NsfwKillerPrefs;->isRedditLinkVideo(Ljava/lang/Object;)Z
+                move-result p0
+                return p0
             """.trimIndent()
         )
     }
