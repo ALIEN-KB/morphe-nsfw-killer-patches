@@ -1,8 +1,11 @@
 package app.template.patches.reddit
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.patch
 import app.template.patches.shared.Constants.COMPATIBILITY_REDDIT
+import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 
 @Suppress("unused")
 val redditForceHideNsfwPatch = patch(
@@ -187,6 +190,93 @@ val redditFollowingOnlyMediaPatch = patch(
             """
                 iget-boolean v0, p0, Lcom/reddit/domain/model/Link;->subscribed:Z
                 if-nez v0, :allow
+                const/4 v0, 0x0
+                return v0
+                :allow
+                nop
+            """.trimIndent()
+        )
+    }
+}
+
+@Suppress("unused")
+val redditInAppModeSettingsPatch = patch(
+    name = "In-app mode settings",
+    description = "Optional: tapping 'Blur NSFW images' in Reddit Settings -> View Options opens an in-app menu to toggle Text-only mode and Following-only media (NSFW blur stays locked ON).",
+    default = false
+) {
+    compatibleWith(COMPATIBILITY_REDDIT)
+
+    dependsOn(redditLockNsfwSettingsPatch)
+
+    extendWith("extensions/extension.mpe")
+
+    execute {
+        // 1. Re-enable the Blur NSFW switch row so tapping it triggers our menu (blur stays locked ON)
+        // redditLockNsfwSettingsPatch added 3 instructions at 0..2: p1=0, p2=1, p3=0
+        BlurNsfwSettingsSwitchFingerprint.method.replaceInstruction(2, "const/4 p3, 0x1")
+
+        // 2. Intercept switch coroutine to open Morphe NSFW Killer Modes dialog instead of changing blur_nsfw
+        BlurNsfwSwitchCoroutineFingerprint.method.addInstructions(
+            0,
+            """
+                invoke-static {}, Lapp/template/extension/NsfwKillerPrefs;->showSettingsDialog()V
+                sget-object v0, Lkotlin/Unit;->a:Lkotlin/Unit;
+                return-object v0
+            """.trimIndent()
+        )
+
+        // 3. Enforce runtime Text-only / Following-only preferences on Link media
+        LinkGetMediaFingerprint.method.addInstructions(
+            0,
+            """
+                iget-boolean v0, p0, Lcom/reddit/domain/model/Link;->subscribed:Z
+                invoke-static { v0 }, Lapp/template/extension/NsfwKillerPrefs;->shouldHideMedia(Z)Z
+                move-result v0
+                if-eqz v0, :allow
+                const/4 v0, 0x0
+                return-object v0
+                :allow
+                nop
+            """.trimIndent()
+        )
+
+        LinkGetPreviewFingerprint.method.addInstructions(
+            0,
+            """
+                iget-boolean v0, p0, Lcom/reddit/domain/model/Link;->subscribed:Z
+                invoke-static { v0 }, Lapp/template/extension/NsfwKillerPrefs;->shouldHideMedia(Z)Z
+                move-result v0
+                if-eqz v0, :allow
+                const/4 v0, 0x0
+                return-object v0
+                :allow
+                nop
+            """.trimIndent()
+        )
+
+        LinkGetMediaMetadataFingerprint.method.addInstructions(
+            0,
+            """
+                iget-boolean v0, p0, Lcom/reddit/domain/model/Link;->subscribed:Z
+                invoke-static { v0 }, Lapp/template/extension/NsfwKillerPrefs;->shouldHideMedia(Z)Z
+                move-result v0
+                if-eqz v0, :allow
+                invoke-static {}, Lkotlin/collections/MapsKt;->emptyMap()Ljava/util/Map;
+                move-result-object v0
+                return-object v0
+                :allow
+                nop
+            """.trimIndent()
+        )
+
+        LinkIsVideoFingerprint.method.addInstructions(
+            0,
+            """
+                iget-boolean v0, p0, Lcom/reddit/domain/model/Link;->subscribed:Z
+                invoke-static { v0 }, Lapp/template/extension/NsfwKillerPrefs;->shouldHideMedia(Z)Z
+                move-result v0
+                if-eqz v0, :allow
                 const/4 v0, 0x0
                 return v0
                 :allow

@@ -79,6 +79,17 @@ object SensitiveMediaInterstitialOverlayFingerprint : Fingerprint(
 )
 
 /**
+ * com.x.settings.privacy.contentyousee.sensitivemedia.e.<init>(...)
+ * Component constructed when navigating to the Sensitive media settings screen.
+ */
+object SensitiveMediaScreenInitFingerprint : Fingerprint(
+    definingClass = "Lcom/x/settings/privacy/contentyousee/sensitivemedia/e;",
+    name = "<init>",
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.CONSTRUCTOR),
+    returnType = "V"
+)
+
+/**
  * com.x.models.search.C81572t0.<init>(Boolean hideSensitiveContent, boolean removeBlockedAndMutedAccounts)
  * SearchSafetySettings data class constructor.
  */

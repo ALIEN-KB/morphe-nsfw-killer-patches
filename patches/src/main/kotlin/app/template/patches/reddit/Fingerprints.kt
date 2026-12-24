@@ -125,3 +125,14 @@ object LinkIsVideoFingerprint : Fingerprint(
     returnType = "Z",
     parameters = emptyList()
 )
+
+/**
+ * BlurNsfwUserSettingsItem$BlurNsfwSwitch$1$1$1.invokeSuspend(Object)
+ */
+object BlurNsfwSwitchCoroutineFingerprint : Fingerprint(
+    definingClass = "Lcom/reddit/account/usersettings/BlurNsfwUserSettingsItem\$BlurNsfwSwitch\$1\$1\$1;",
+    name = "invokeSuspend",
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "Ljava/lang/Object;",
+    parameters = listOf("Ljava/lang/Object;")
+)
