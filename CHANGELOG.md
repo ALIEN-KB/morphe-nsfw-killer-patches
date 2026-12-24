@@ -1,3 +1,9 @@
+## [1.1.2](https://github.com/ALIEN-KB/morphe-nsfw-killer-patches/compare/v1.1.1...v1.1.2) (2026-12-24)
+
+### 🐛 Bug Fixes
+
+* **twitter:** replace v0.h() body with single-register p0 helper call ([2493f87](https://github.com/ALIEN-KB/morphe-nsfw-killer-patches/commit/2493f87c2e900509ab7b8c8651ad907bf2ca0a38))
+
 ## [1.1.1](https://github.com/ALIEN-KB/morphe-nsfw-killer-patches/compare/v1.1.0...v1.1.1) (2026-12-24)
 
 ### 🐛 Bug Fixes
