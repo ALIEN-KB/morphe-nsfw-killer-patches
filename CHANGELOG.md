@@ -1,3 +1,9 @@
+## [1.1.5](https://github.com/ALIEN-KB/morphe-nsfw-killer-patches/compare/v1.1.4...v1.1.5) (2026-12-24)
+
+### 🐛 Bug Fixes
+
+* **reddit:** enable Blur NSFW switch tap for In-app mode settings menu ([d79b0d0](https://github.com/ALIEN-KB/morphe-nsfw-killer-patches/commit/d79b0d0d3d3e7b6d0030e2eee771aefd1cab4f7a))
+
 ## [1.1.4](https://github.com/ALIEN-KB/morphe-nsfw-killer-patches/compare/v1.1.3...v1.1.4) (2026-12-24)
 
 ### 🐛 Bug Fixes
